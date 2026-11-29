@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phone Store</title>
+
+    <link rel="stylesheet" href="./../../asset/css/user_style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h2>PHONE STORE</h2>
+
+      <div class="header-right">
+        <button id="cartButton">
+          🛒 Giỏ hàng (<span id="cartCount">0</span>)
+        </button>
+
+        <button onclick="logout()">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <h1>Danh sách sản phẩm</h1>
+
+      <!-- Dropdown lọc sản phẩm -->
+      <div class="filter">
+        <label for="productType">Lọc theo loại sản phẩm:</label>
+
+        <select id="productType" onchange="filterProduct(this.value)">
+          <option value="all">Tất cả sản phẩm</option>
+          <option value="samsung">Samsung</option>
+          <option value="iphone">iPhone</option>
+        </select>
+      </div>
+
+      <!-- Khu vực hiển thị sản phẩm -->
+      <div id="productList" class="product-list">
+        <!-- JavaScript sẽ tạo các div sản phẩm tại đây -->
+      </div>
+    </main>
+
+    <!-- import -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.21.1/axios.min.js"
+      integrity="sha512-YiweniDPqprdTP7mvKVpKWv3jMGTY9frHzOTmDqbutoqcypYCRo8nfKhhDKnSiXTTMN0kBrDtTozIlM11wqcAg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script type="module" src="./../../main.js"></script>
+  </body>
+</html>
