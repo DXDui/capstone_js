@@ -1,4 +1,5 @@
-// import Products from "./models/product.js";
+import Products from "./models/product.js";
+import CartItem from "./models/cartItem.js";
 import API from "./API/api.js";
 
 const api = new API();
@@ -34,7 +35,11 @@ function renderListProduct(arr) {
     content += `
             <div class="product-item">
 
-                <img src="${product.img}" alt="${product.name}">
+                <img 
+                    src="${product.img}" 
+                    alt="${product.name}"
+                    style="width: 200px; height: 200px; object-fit: contain;"
+                >
 
                 <h3>${product.name}</h3>
 
@@ -52,7 +57,7 @@ function renderListProduct(arr) {
 
                 <p><b>Loại:</b> ${product.type}</p>
 
-                <button class="add-cart" onclick="addToCart(${productList.indexOf(product)})">
+                <button class="add-cart" onclick="addToCart('${product.id}')">
                     Thêm vào giỏ hàng
                 </button>
 
@@ -85,19 +90,164 @@ function filterProduct(type) {
 window.filterProduct = filterProduct;
 
 // add to cart
-function addToCart(index) {
-  const product = productList[index];
+function addToCart(id) {
+  // Tìm sản phẩm trong danh sách sản phẩm
+  const product = productList.find(function (item) {
+    return item.id == id;
+  });
 
-  if (product) {
-    cart.push(product);
-
-    // Cập nhật số lượng giỏ hàng
-    document.getElementById("cartCount").innerHTML = cart.length;
-
-    alert("Đã thêm " + product.name + " vào giỏ hàng!");
+  if (!product) {
+    alert("Không tìm thấy sản phẩm!");
+    return;
   }
+
+  // Kiểm tra sản phẩm đã có trong giỏ hàng chưa
+  const index = cart.findIndex(function (item) {
+    return item.product.id == id;
+  });
+
+  if (index !== -1) {
+    // Nếu đã có thì tăng số lượng
+    cart[index].quantity++;
+  } else {
+    // Nếu chưa có thì tạo CartItem mới
+    const cartItem = new CartItem(product, 1);
+
+    // Thêm vào mảng cart
+    cart.push(cartItem);
+  }
+
+  // Cập nhật giao diện giỏ hàng
+  renderCart();
+
+  // Cập nhật số lượng giỏ hàng
+  document.getElementById("cartCount").innerHTML = cart.length;
+
+  alert("Đã thêm " + product.name + " vào giỏ hàng!");
 }
+
 window.addToCart = addToCart;
+
+function openCart() {
+  document.getElementById("cartModal").style.display = "flex";
+
+  renderCart();
+}
+window.openCart = openCart;
+
+function closeCart() {
+  document.getElementById("cartModal").style.display = "none";
+}
+window.closeCart = closeCart;
+
+function renderCart() {
+  let content = "";
+  let totalPrice = 0;
+  let totalQuantity = 0;
+
+  for (let i = 0; i < cart.length; i++) {
+    const cartItem = cart[i];
+    const product = cartItem.product;
+
+    // Tính tiền của sản phẩm
+    const itemPrice = product.price * cartItem.quantity;
+
+    totalPrice += itemPrice;
+    totalQuantity += cartItem.quantity;
+
+    content += `
+            <div class="cart-item">
+
+                <img src="${product.img}" alt="${product.name}">
+
+                <div class="cart-item-info">
+
+                    <h3>${product.name}</h3>
+
+                    <p>
+                        Giá:
+                        ${Number(product.price).toLocaleString("vi-VN")} VNĐ
+                    </p>
+
+                    <p>
+                        Thành tiền:
+                        ${itemPrice.toLocaleString("vi-VN")} VNĐ
+                    </p>
+
+                    <div class="quantity-control">
+
+                        <button onclick="changeQuantity('${product.id}', -1)">
+                            -
+                        </button>
+
+                        <span>${cartItem.quantity}</span>
+
+                        <button onclick="changeQuantity('${product.id}', 1)">
+                            +
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button class="remove-btn"
+                    onclick="removeCartItem('${product.id}')">
+                    Xóa
+                </button>
+
+            </div>
+        `;
+  }
+
+  if (cart.length === 0) {
+    content = "<p>Giỏ hàng của bạn đang trống!</p>";
+  }
+
+  // Hiển thị danh sách giỏ hàng
+  document.getElementById("cartList").innerHTML = content;
+
+  // Hiển thị tổng tiền
+  document.getElementById("totalPrice").innerHTML =
+    totalPrice.toLocaleString("vi-VN") + " VNĐ";
+
+  // Cập nhật số lượng trên nút giỏ hàng
+  document.getElementById("cartCount").innerHTML = totalQuantity;
+}
+
+function changeQuantity(id, quantity) {
+  for (let i = 0; i < cart.length; i++) {
+    const cartItem = cart[i];
+
+    if (cartItem.product.id == id) {
+      cartItem.quantity += quantity;
+
+      // Nếu số lượng bằng 0 thì xóa sản phẩm
+      if (cartItem.quantity <= 0) {
+        cart.splice(i, 1);
+      }
+
+      break;
+    }
+  }
+
+  renderCart();
+}
+window.changeQuantity = changeQuantity;
+
+function removeCartItem(id) {
+  for (let i = 0; i < cart.length; i++) {
+    const cartItem = cart[i];
+
+    if (cartItem.product.id == id) {
+      cart.splice(i, 1);
+
+      break;
+    }
+  }
+
+  renderCart();
+}
+window.removeCartItem = removeCartItem;
 
 // logout
 function logout() {
@@ -106,28 +256,28 @@ function logout() {
 }
 window.logout = logout;
 
-document.getElementById("cartButton").addEventListener("click", function () {
-  if (cart.length === 0) {
-    alert("Giỏ hàng đang trống!");
-    return;
-  }
+// document.getElementById("cartButton").addEventListener("click", function () {
+//   if (cart.length === 0) {
+//     alert("Giỏ hàng đang trống!");
+//     return;
+//   }
 
-  let content = "SẢN PHẨM TRONG GIỎ HÀNG:\n\n";
+//   let content = "SẢN PHẨM TRONG GIỎ HÀNG:\n\n";
 
-  for (let i = 0; i < cart.length; i++) {
-    const product = cart[i];
+//   for (let i = 0; i < cart.length; i++) {
+//     const product = cart[i];
 
-    content +=
-      i +
-      1 +
-      ". " +
-      product.name +
-      " - " +
-      Number(product.price).toLocaleString("vi-VN") +
-      " VNĐ\n";
-  }
+//     content +=
+//       i +
+//       1 +
+//       ". " +
+//       product.name +
+//       " - " +
+//       Number(product.price).toLocaleString("vi-VN") +
+//       " VNĐ\n";
+//   }
 
-  alert(content);
-});
+//   alert(content);
+// });
 
 fetchListProduct();

@@ -12,9 +12,33 @@
       <h2>PHONE STORE</h2>
 
       <div class="header-right">
-        <button id="cartButton">
+        <button id="cartButton" onclick="openCart()">
           🛒 Giỏ hàng (<span id="cartCount">0</span>)
         </button>
+
+        <!-- Popup giỏ hàng -->
+        <div id="cartModal" class="cart-modal">
+          <div class="cart-content">
+            <div class="cart-header">
+              <h2>Giỏ hàng của bạn</h2>
+
+              <button class="close-btn" onclick="closeCart()">&times;</button>
+            </div>
+
+            <!-- Danh sách sản phẩm trong giỏ -->
+            <div id="cartList"></div>
+
+            <!-- Tổng tiền -->
+            <div class="cart-footer">
+              <h3>
+                Tổng tiền:
+                <span id="totalPrice">0 VNĐ</span>
+              </h3>
+
+              <button onclick="closeCart()">Tiếp tục mua hàng</button>
+            </div>
+          </div>
+        </div>
 
         <button onclick="logout()">Đăng xuất</button>
       </div>
