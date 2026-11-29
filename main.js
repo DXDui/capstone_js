@@ -5,7 +5,8 @@ import API from "./API/api.js";
 const api = new API();
 
 let productList = [];
-let cart = [];
+// Lấy giỏ hàng từ LocalStorage
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
 function fetchListProduct() {
   const promise = api.getListProductAPI();
@@ -116,6 +117,9 @@ function addToCart(id) {
     // Thêm vào mảng cart
     cart.push(cartItem);
   }
+
+  // Lưu giỏ hàng
+  saveCart();
 
   // Cập nhật giao diện giỏ hàng
   renderCart();
@@ -230,6 +234,7 @@ function changeQuantity(id, quantity) {
     }
   }
 
+  saveCart();
   renderCart();
 }
 window.changeQuantity = changeQuantity;
@@ -245,39 +250,49 @@ function removeCartItem(id) {
     }
   }
 
+  saveCart();
   renderCart();
 }
 window.removeCartItem = removeCartItem;
 
+function checkout() {
+  // Kiểm tra giỏ hàng
+  if (cart.length === 0) {
+    alert("Giỏ hàng đang trống!");
+    return;
+  }
+
+  // Xác nhận thanh toán
+  const result = confirm("Bạn có chắc chắn muốn thanh toán?");
+
+  if (result) {
+    // Đưa mảng cart về rỗng
+    cart = [];
+
+    // Xóa giỏ hàng trong LocalStorage
+    localStorage.removeItem("cart");
+
+    // Cập nhật giao diện
+    renderCart();
+
+    alert("Thanh toán thành công!");
+
+    // Đóng Popup
+    closeCart();
+  }
+}
+window.checkout = checkout;
+
 // logout
 function logout() {
   sessionStorage.clear();
-  window.location.href = "./index.html";
+  window.location.href = "../../index.html";
 }
 window.logout = logout;
 
-// document.getElementById("cartButton").addEventListener("click", function () {
-//   if (cart.length === 0) {
-//     alert("Giỏ hàng đang trống!");
-//     return;
-//   }
-
-//   let content = "SẢN PHẨM TRONG GIỎ HÀNG:\n\n";
-
-//   for (let i = 0; i < cart.length; i++) {
-//     const product = cart[i];
-
-//     content +=
-//       i +
-//       1 +
-//       ". " +
-//       product.name +
-//       " - " +
-//       Number(product.price).toLocaleString("vi-VN") +
-//       " VNĐ\n";
-//   }
-
-//   alert(content);
-// });
+function saveCart() {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
 
 fetchListProduct();
+renderCart();
