@@ -16,6 +16,28 @@ class API {
       data: product,
     });
   }
+
+  delProductAPI(id) {
+    return axios({
+      url: `https://6afc40cb892984c4494b3661.mockapi.io/api/Product/${id}`,
+      method: "DELETE",
+    });
+  }
+
+  getProductByIdAPI(id) {
+    return axios({
+      url: `https://6afc40cb892984c4494b3661.mockapi.io/api/Product/${id}`,
+      method: "GET",
+    });
+  }
+
+  updateProductAPI(product) {
+    return axios({
+      url: `https://6afc40cb892984c4494b3661.mockapi.io/api/Product/${product.id}`,
+      method: "PUT",
+      data: product,
+    });
+  }
 }
 
 export default API;
